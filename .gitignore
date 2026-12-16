@@ -1,0 +1,78 @@
+# ==========================================
+# COMP701 NetDevOps & AIOps .gitignore
+# ==========================================
+
+# --- Cisco Packet Tracer Temporary & Lock Files ---
+*.pkz
+*.pka.tmp
+*.pkt.tmp
+*.lock
+*.autosave
+*.log
+*.bak
+*.tmp
+
+# --- ContainerLab & Docker Runtime Files ---
+clab-*/
+*.sock
+*.pid
+*.tar
+*.raw
+*.qcow2
+*.vmdk
+
+# --- Ansible Runtime Files ---
+*.retry
+ansible.log
+.ansible/
+facts.d/
+
+# --- Python & Virtual Environments ---
+__pycache__/
+*.py[cod]
+*$py.class
+*.so
+.Python
+env/
+venv/
+ENV/
+env.bak/
+venv.bak/
+.pytest_cache/
+.coverage
+htmlcov/
+
+# --- Jupyter Notebooks & Visualizations ---
+.ipynb_checkpoints/
+
+# --- IDEs & Text Editors ---
+.vscode/*
+!.vscode/settings.json
+!.vscode/tasks.json
+!.vscode/launch.json
+!.vscode/extensions.json
+.idea/
+*.swp
+*.swo
+*~
+.project
+.pydevproject
+
+# --- Operating System Hidden Files ---
+.DS_Store
+.DS_Store?
+._*
+.Spotlight-V100
+.Trashes
+ehthumbs.db
+Thumbs.db
+Desktop.ini
+
+# --- Secrets, Environment Variables & Keys ---
+.env
+.env.*
+*.pem
+*.key
+*.crt
+id_rsa
+id_rsa.pub

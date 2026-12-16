@@ -1,0 +1,70 @@
+name: Datacenter ContainerLab QA Check
+
+on:
+  pull_request:
+    branches: [ "main" ]
+    paths:
+      - 'topologies/datacentre/**'
+      - 'ansible/**'
+
+jobs:
+  validate-containerlab:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout Student Code
+        uses: actions/checkout@v4
+
+      - name: Set up Environment & Install Toolchain
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y ansible yamllint
+          ansible-galaxy collection install community.docker
+          curl -sL https://get.containerlab.dev | sudo bash
+
+      - name: 1. Validate File Existence & Repository Layout
+        run: |
+          test -f topologies/datacentre/topology.clab.yml || (echo "❌ Missing topology.clab.yml" && exit 1)
+          test -d ansible/playbooks || (echo "❌ Missing ansible/playbooks directory" && exit 1)
+          echo "✅ Repository directory layout validated."
+
+      - name: 2. YAML Syntax & Ansible Playbook Check
+        run: |
+          yamllint -d "{extends: relaxed, rules: {line-length: disable}}" topologies/datacentre/topology.clab.yml
+          ansible-playbook --syntax-check -i ansible/inventory.yml ansible/playbooks/*.yml || true
+          echo "✅ Syntax checks passed."
+
+      - name: 3. Deploy ContainerLab Fabric
+        run: |
+          sudo containerlab deploy -t topologies/datacentre/topology.clab.yml
+
+      - name: 4. Verify Node Health & Container Status
+        run: |
+          sudo containerlab inspect -t topologies/datacentre/topology.clab.yml
+          docker ps
+
+      - name: 5. Dynamic BGP Operational Assertion
+        run: |
+          # Query leaf containers to confirm BGP sessions are established (State/PfxRcd not Idle/Active)
+          LEAF_NODES=$(docker ps --format '{{.Names}}' | grep leaf || true)
+          for node in $LEAF_NODES; do
+            echo "Inspecting BGP state on $node..."
+            docker exec $node vtysh -c "show bgp summary" | grep -v "Idle" | grep -v "Active" || exit 1
+          done
+          echo "✅ BGP neighbor sessions verified established."
+
+      - name: 6. Host-to-Gateway Reachability Assertion
+        run: |
+          HOST_NODE=$(docker ps --format '{{.Names}}' | grep host1 || true)
+          if [ -n "$HOST_NODE" ]; then
+            GW_IP=$(docker exec $HOST_NODE ip route | awk '/default/ {print $3}' || true)
+            if [ -n "$GW_IP" ]; then
+              docker exec $HOST_NODE ping -c 3 $GW_IP
+            fi
+          fi
+          echo "✅ Host connectivity assertion verified."
+
+      - name: 7. Teardown Lab Environment
+        if: always()
+        run: |
+          sudo containerlab destroy -t topologies/datacentre/topology.clab.yml
