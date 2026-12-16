@@ -1,0 +1,17 @@
+name: leaf-spine
+
+topology:
+  nodes:
+    spine1:
+      kind: frr
+      image: frrouting/frr:latest
+    leaf1:
+      kind: frr
+      image: frrouting/frr:latest
+    host1:
+      kind: linux
+      image: nicolaka/netshoot
+
+  links:
+    - endpoints: ["spine1:eth1", "leaf1:eth1"]
+    - endpoints: ["leaf1:eth2", "host1:eth1"]
