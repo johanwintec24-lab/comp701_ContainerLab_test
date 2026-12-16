@@ -1,1 +1,8 @@
-
+all:
+  children:
+    routers:
+      hosts:
+        clab-leaf-spine-spine1:
+        clab-leaf-spine-leaf1:
+  vars:
+    ansible_connection: community.docker.docker
