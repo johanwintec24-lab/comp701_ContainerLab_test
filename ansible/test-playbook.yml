@@ -1,0 +1,12 @@
+---
+- name: Datacenter Fabric Test Playbook
+  hosts: routers
+  gather_facts: false
+  tasks:
+    - name: Verify VTYSFi Connectivity on FRR Nodes
+      ansible.builtin.command: vtysh -c "show version"
+      register: vtysh_output
+
+    - name: Display FRR Status
+      ansible.builtin.debug:
+        msg: "Node {{ inventory_hostname }} is running FRR."
